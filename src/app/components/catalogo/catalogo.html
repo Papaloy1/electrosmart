@@ -1,0 +1,207 @@
+<div class="min-h-screen bg-[#F4F7FB] font-sans">
+  <!-- Barra superior -->
+  <header class="bg-[#021226] text-white px-6 py-3.5 flex items-center justify-between gap-4">
+    <div class="text-xl font-bold">Electro<span class="text-[#00A8FF]">Smart</span></div>
+
+    <div class="flex-1 max-w-xl">
+      <input
+        type="text"
+        [(ngModel)]="busqueda"
+        placeholder="Buscar productos, categorías o marcas"
+        class="w-full bg-white text-slate-800 text-sm px-4 py-2 rounded-lg focus:outline-none"
+      />
+    </div>
+
+    <div class="flex items-center gap-5 text-sm">
+      <button type="button" (click)="irAMiCuenta()" class="hover:text-[#00A8FF]">
+        Mi cuenta
+      </button>
+      <button
+        type="button"
+        (click)="mostrarCarrito = !mostrarCarrito"
+        class="bg-[#0052D4] hover:bg-blue-700 px-3.5 py-1.5 rounded-full text-xs font-semibold transition">
+        Carrito ({{ productosService.obtenerTotalArticulosCarrito() }})
+      </button>
+      <button
+        type="button"
+        (click)="irAVender()"
+        class="bg-[#00A8FF] hover:bg-sky-400 text-[#021226] font-bold text-xs px-3 py-1.5 rounded-lg transition">
+        + Vender producto
+      </button>
+    </div>
+  </header>
+
+  <!-- Panel desplegable del carrito -->
+  <div *ngIf="mostrarCarrito" class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h3 class="text-sm font-bold text-slate-800">Resumen del carrito</h3>
+        <p *ngIf="productosService.carrito.length === 0" class="text-xs text-slate-500">
+          No hay artículos agregados todavía.
+        </p>
+        <ul *ngIf="productosService.carrito.length > 0" class="text-xs text-slate-600 mt-1 space-y-1">
+          <li *ngFor="let item of productosService.carrito">
+            {{ item.producto.nombre }} (x{{ item.cantidad }}) - {{ productosService.formatearPrecio(item.producto.precio * item.cantidad) }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span *ngIf="productosService.carrito.length > 0" class="text-sm font-bold text-[#021226]">
+          Subtotal: {{ productosService.formatearPrecio(productosService.obtenerSubtotalCarrito()) }}
+        </span>
+        <button
+          *ngIf="productosService.carrito.length > 0"
+          type="button"
+          (click)="irAConfirmarCompra()"
+          class="text-xs bg-[#0052D4] hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg transition">
+          Proceder al pago
+        </button>
+        <button
+          *ngIf="productosService.carrito.length > 0"
+          type="button"
+          (click)="productosService.vaciarCarrito()"
+          class="text-xs text-red-600 hover:underline">
+          Vaciar
+        </button>
+        <button
+          type="button"
+          (click)="mostrarCarrito = false"
+          class="text-xs bg-slate-100 px-3 py-1.5 rounded-lg text-slate-700">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-4">
+      <span class="bg-white border border-slate-200 text-xs text-[#0052D4] font-medium px-3 py-1 rounded-full">
+        Consulta · Productos
+      </span>
+      <span class="bg-white border border-slate-200 text-xs text-slate-600 px-3 py-1 rounded-lg">
+        Pantalla 2 · Catálogo
+      </span>
+    </div>
+
+    <h1 class="text-3xl font-bold text-[#021226]">Tecnología para todos los días</h1>
+    <p class="text-sm text-slate-500 mb-6">Consulta precios y stock en tiempo real</p>
+
+    <!-- Barra de filtros -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-6">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría</label>
+        <select [(ngModel)]="categoriaSeleccionada" class="w-full border border-slate-200 rounded-lg p-2 text-sm">
+          <option value="Todas">Todas las categorías</option>
+          <option *ngFor="let cat of categorias" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Marca</label>
+        <select [(ngModel)]="marcaSeleccionada" class="w-full border border-slate-200 rounded-lg p-2 text-sm">
+          <option value="Todas">Todas las marcas</option>
+          <option *ngFor="let marca of marcas" [value]="marca">{{ marca }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Disponibilidad</label>
+        <select [(ngModel)]="disponibilidadSeleccionada" class="w-full border border-slate-200 rounded-lg p-2 text-sm">
+          <option value="Todos">Todos</option>
+          <option value="En stock">En stock</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        (click)="limpiarFiltros()"
+        class="bg-[#0052D4] text-white font-medium py-2 px-4 rounded-lg text-sm hover:bg-blue-700 transition">
+        Limpiar filtros
+      </button>
+    </div>
+
+    <!-- Layout principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <aside class="space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
+          <h3 class="text-xs font-bold text-[#0052D4] uppercase tracking-wider mb-3">Categorías</h3>
+          <ul class="space-y-1 text-sm">
+            <li
+              (click)="categoriaSeleccionada = 'Todas'"
+              [class.bg-blue-50]="categoriaSeleccionada === 'Todas'"
+              [class.text-[#0052D4]]="categoriaSeleccionada === 'Todas'"
+              class="px-3 py-2 rounded-lg cursor-pointer font-medium hover:bg-slate-50">
+              Todos los productos
+            </li>
+            <li
+              *ngFor="let cat of categorias"
+              (click)="categoriaSeleccionada = cat"
+              [class.bg-blue-50]="categoriaSeleccionada === cat"
+              [class.text-[#0052D4]]="categoriaSeleccionada === cat"
+              class="px-3 py-2 rounded-lg cursor-pointer text-slate-600 hover:bg-slate-50">
+              {{ cat }}
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+    
+  <!-- Cuadrícula de productos -->
+      <section class="lg:col-span-3">
+        <!-- Mensaje mientras cargan los datos desde Supabase -->
+        <div
+          *ngIf="cargando"
+          class="bg-white rounded-xl p-8 text-center text-sm text-slate-500 border border-slate-100">
+          Cargando catálogo...
+        </div>
+
+        <!-- Mensaje cuando ya terminó de cargar y no hay coincidencias -->
+        <div
+          *ngIf="!cargando && productosFiltrados.length === 0"
+          class="bg-white rounded-xl p-8 text-center text-sm text-slate-500 border border-slate-100">
+          No se encontraron productos con los filtros seleccionados.
+        </div>
+
+        <!-- Lista de tarjetas de productos -->
+        <div
+          *ngIf="!cargando"
+          [class.lg:grid-cols-4]="!productosService.configuracion.vistaCompacta"
+          [class.lg:grid-cols-5]="productosService.configuracion.vistaCompacta"
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div
+            *ngFor="let prod of productosFiltrados"
+            class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <img
+                [src]="prod.imagenPrincipal"
+                [alt]="prod.nombre"
+                class="w-full h-36 object-contain mb-3 rounded-lg bg-slate-50 p-2"
+              />
+              <h4 class="font-bold text-sm text-slate-800">{{ prod.nombre }}</h4>
+              <p class="text-xs text-slate-500 font-semibold mt-0.5">
+                {{ productosService.formatearPrecio(prod.precio) }}
+              </p>
+              <div class="flex items-center justify-between text-[11px] text-emerald-600 mt-2">
+                <span *ngIf="productosService.configuracion.mostrarStockExacto">
+                  Stock disponible ({{ prod.stock }})
+                </span>
+                <span *ngIf="!productosService.configuracion.mostrarStockExacto">
+                  {{ prod.stock > 0 ? 'Disponible' : 'Agotado' }}
+                </span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="verProducto(prod.id)"
+              class="mt-4 w-full border border-slate-200 hover:border-[#0052D4] text-[#0052D4] font-medium py-1.5 rounded-lg text-xs transition">
+              Ver producto
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>

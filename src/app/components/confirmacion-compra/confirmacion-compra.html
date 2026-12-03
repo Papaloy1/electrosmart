@@ -1,0 +1,354 @@
+<div class="min-h-screen bg-[#F4F7FB] font-sans pb-12">
+  <!-- Barra superior -->
+  <header class="bg-white border-b border-slate-200 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" (click)="volverAlCatalogo()">
+        <div class="w-9 h-9 rounded-lg bg-[#0052D4] text-white flex items-center justify-center font-bold text-lg">
+          E
+        </div>
+        <div>
+          <span class="text-xl font-bold text-[#021226]">Electro<span class="text-[#00A8FF]">Smart</span></span>
+          <p class="text-[11px] text-slate-400 leading-none">e-commerce y reseñas</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="volverAlCatalogo()"
+          class="text-xs font-medium text-[#0052D4] hover:underline">
+          Volver al catálogo
+        </button>
+        <span class="bg-slate-50 border border-slate-200 text-xs text-slate-600 px-3 py-1.5 rounded-lg">
+          Pantalla 4 · Proceso SQL
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 pt-8">
+    <!-- Encabezado de página -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-3xl font-bold text-[#021226]">Confirma tu compra</h1>
+        <p class="text-sm text-slate-500 mt-1">Transacción segura con control de inventario</p>
+      </div>
+
+      <span class="w-fit bg-white border border-slate-200 text-xs font-semibold text-[#021226] px-4 py-2 rounded-full shadow-sm flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#00A8FF]"></span>
+        Proceso SQL
+      </span>
+    </div>
+
+    <!-- Barra de progreso de 4 pasos -->
+    <div class="max-w-2xl mx-auto mb-8">
+      <div class="grid grid-cols-4 text-center text-xs font-medium">
+        <div class="flex flex-col items-center gap-1.5 text-[#0052D4]">
+          <span class="w-6 h-6 rounded-full bg-[#0052D4] text-white flex items-center justify-center text-[11px]">1</span>
+          <span>Carrito</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-[#0052D4]">
+          <span class="w-6 h-6 rounded-full bg-[#0052D4] text-white flex items-center justify-center text-[11px]">2</span>
+          <span>Envío</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-[#0052D4]">
+          <span class="w-6 h-6 rounded-full bg-[#0052D4] text-white flex items-center justify-center text-[11px]">3</span>
+          <span>Pago</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-[#021226] font-bold">
+          <span class="w-6 h-6 rounded-full border-2 border-[#0052D4] bg-white text-[#0052D4] flex items-center justify-center text-[11px]">4</span>
+          <span>Confirmación</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla de éxito cuando el pedido ya se confirmó -->
+    <div *ngIf="pedidoConfirmado" class="bg-white rounded-2xl p-8 shadow-sm border border-emerald-200 max-w-2xl mx-auto text-center mb-8">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 font-bold text-lg flex items-center justify-center mx-auto mb-4">
+        OK
+      </div>
+      <h2 class="text-2xl font-bold text-[#021226]">Compra confirmada correctamente</h2>
+      <p class="text-sm text-slate-500 mt-1">
+        Folio de transacción: <span class="font-bold text-slate-800">{{ pedidoConfirmado.id }}</span>
+      </p>
+      <p class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-2 px-4 inline-block mt-4">
+        El inventario se actualizara correctamente..
+      </p>
+
+      <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+        <button
+          type="button"
+          (click)="irAHistorial()"
+          class="bg-[#0052D4] hover:bg-blue-700 text-white text-sm font-medium px-6 py-2.5 rounded-xl transition">
+          Ver historial de compras
+        </button>
+        <button
+          type="button"
+          (click)="volverAlCatalogo()"
+          class="border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium px-6 py-2.5 rounded-xl transition">
+          Seguir comprando
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenido principal de pago y confirmación -->
+    <div *ngIf="!pedidoConfirmado" class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+      <!-- Columna izquierda: Resumen del pedido y Método de pago -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Tabla de resumen del pedido -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <h2 class="text-base font-bold text-[#021226] mb-4">Resumen del pedido</h2>
+
+          <div *ngIf="productosService.carrito.length === 0" class="py-8 text-center">
+            <p class="text-sm text-slate-500 mb-4">Tu carrito está vacío en este momento.</p>
+            <button
+              type="button"
+              (click)="volverAlCatalogo()"
+              class="bg-[#0052D4] text-white text-xs font-medium px-4 py-2 rounded-lg">
+              Explorar productos
+            </button>
+          </div>
+
+          <div *ngIf="productosService.carrito.length > 0">
+            <div class="grid grid-cols-12 text-xs font-semibold text-slate-400 pb-2 border-b border-slate-100">
+              <div class="col-span-6">Producto</div>
+              <div class="col-span-3 text-center">Cantidad</div>
+              <div class="col-span-3 text-right">Subtotal</div>
+            </div>
+
+            <div
+              *ngFor="let item of productosService.carrito"
+              class="grid grid-cols-12 items-center py-4 border-b border-slate-100 gap-2">
+              <div class="col-span-6 flex items-center gap-3">
+                <img
+                  [src]="item.producto.imagenPrincipal"
+                  [alt]="item.producto.nombre"
+                  class="w-14 h-14 object-contain bg-slate-50 rounded-lg p-1 border border-slate-100"
+                />
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">{{ item.producto.nombre }}</h3>
+                  <p class="text-xs text-slate-400">{{ item.producto.marca }}</p>
+                </div>
+              </div>
+
+              <div class="col-span-3 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  (click)="productosService.cambiarCantidadCarrito(item.producto.id, -1)"
+                  class="w-7 h-7 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold">
+                  -
+                </button>
+                <span class="text-sm font-semibold text-slate-800 w-6 text-center">{{ item.cantidad }}</span>
+                <button
+                  type="button"
+                  (click)="productosService.cambiarCantidadCarrito(item.producto.id, 1)"
+                  class="w-7 h-7 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold">
+                  +
+                </button>
+              </div>
+
+              <div class="col-span-3 text-right text-sm font-bold text-slate-800">
+                {{ productosService.formatearPrecio(item.producto.precio * item.cantidad) }}
+              </div>
+            </div>
+
+            <!-- Totales inferiores -->
+            <div class="mt-4 max-w-xs ml-auto space-y-2 text-sm">
+              <div class="flex justify-between text-slate-500">
+                <span>Subtotal</span>
+                <span>{{ productosService.formatearPrecio(productosService.obtenerSubtotalCarrito()) }}</span>
+              </div>
+              <div class="flex justify-between text-slate-500">
+                <span>Envío</span>
+                <span>{{ costoEnvio === 0 ? 'Gratis' : productosService.formatearPrecio(costoEnvio) }}</span>
+              </div>
+              <div class="flex justify-between font-bold text-[#021226] bg-slate-50 px-3 py-2 rounded-lg">
+                <span>Total</span>
+                <span>{{ productosService.formatearPrecio(totalPagar) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Método de pago -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <h2 class="text-base font-bold text-[#021226] mb-4">Metodo de pago</h2>
+
+          <!-- Selector de método -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+            <button
+              type="button"
+              (click)="metodoPago = 'Tarjeta'"
+              [class.border-[#0052D4]]="metodoPago === 'Tarjeta'"
+              [class.bg-blue-50]="metodoPago === 'Tarjeta'"
+              [class.text-[#0052D4]]="metodoPago === 'Tarjeta'"
+              class="border border-slate-200 rounded-xl py-3 px-4 text-sm font-semibold text-slate-700 transition">
+              Tarjeta
+            </button>
+            <button
+              type="button"
+              (click)="metodoPago = 'Transferencia'"
+              [class.border-[#0052D4]]="metodoPago === 'Transferencia'"
+              [class.bg-blue-50]="metodoPago === 'Transferencia'"
+              [class.text-[#0052D4]]="metodoPago === 'Transferencia'"
+              class="border border-slate-200 rounded-xl py-3 px-4 text-sm font-semibold text-slate-700 transition">
+              Transferencia
+            </button>
+            <button
+              type="button"
+              (click)="metodoPago = 'Billetera digital'"
+              [class.border-[#0052D4]]="metodoPago === 'Billetera digital'"
+              [class.bg-blue-50]="metodoPago === 'Billetera digital'"
+              [class.text-[#0052D4]]="metodoPago === 'Billetera digital'"
+              class="border border-slate-200 rounded-xl py-3 px-4 text-sm font-semibold text-slate-700 transition">
+              Billetera digital
+            </button>
+          </div>
+
+          <!-- Campos cuando se elige Tarjeta -->
+          <div *ngIf="metodoPago === 'Tarjeta'" class="space-y-4 mb-5">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nombre en la tarjeta</label>
+              <input
+                type="text"
+                [(ngModel)]="nombreTarjeta"
+                placeholder="Como aparece en el plástico"
+                class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Número de tarjeta</label>
+              <input
+                type="text"
+                [(ngModel)]="numeroTarjeta"
+                placeholder="0000 0000 0000 0000"
+                class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Fecha de vencimiento</label>
+                <input
+                  type="text"
+                  [(ngModel)]="fechaVencimiento"
+                  placeholder="MM/AA"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">CVV</label>
+                <input
+                  type="password"
+                  [(ngModel)]="cvv"
+                  placeholder="123"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Información para transferencia o billetera -->
+          <div *ngIf="metodoPago !== 'Tarjeta'" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 mb-5">
+            La orden quedará vinculada a tu cuenta mediante {{ metodoPago }} y se validará de forma automática al confirmar.
+          </div>
+
+          <p *ngIf="mensajeError" class="text-xs text-red-600 font-medium mb-3">
+            {{ mensajeError }}
+          </p>
+
+          <button
+            type="button"
+            (click)="procesarCompra()"
+            class="w-full bg-[#0052D4] hover:bg-blue-700 text-white font-semibold py-3 rounded-xl text-sm transition">
+            Confirmar compra
+          </button>
+
+          <p class="text-center text-xs text-emerald-600 font-medium mt-3">
+            El inventario se descuenta de manera estructurada
+          </p>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Tarjeta oscura de resumen y seguridad SQL -->
+      <div class="lg:col-span-4">
+        <div class="bg-[#021226] text-white rounded-2xl p-6 h-full flex flex-col justify-between shadow-lg">
+          <div>
+            <h2 class="text-lg font-bold mb-6">Resumen del pedido</h2>
+
+            <div class="space-y-3 text-sm border-b border-slate-800 pb-4">
+              <div class="flex justify-between text-slate-300">
+                <span>Artículos seleccionados</span>
+                <span>{{ productosService.obtenerTotalArticulosCarrito() }}</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Subtotal</span>
+                <span>{{ productosService.formatearPrecio(productosService.obtenerSubtotalCarrito()) }}</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Envío</span>
+                <span>{{ costoEnvio === 0 ? 'Gratis' : productosService.formatearPrecio(costoEnvio) }}</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-4">
+              <span class="text-lg font-bold text-[#00A8FF]">Total</span>
+              <span class="text-2xl font-bold text-white">{{ productosService.formatearPrecio(totalPagar) }}</span>
+            </div>
+          </div>
+
+       
+
+          <!-- Bloque inferior de transaccion segura -->
+          <div class="border border-slate-700 bg-slate-900/70 rounded-xl p-4">
+            <h3 class="text-sm font-bold text-[#00A8FF] mb-1">Transaccion segura</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Tus datos y tu compra estan protegidos con encriptacion de nivel bancario.
+            </p>
+            <p class="text-xs text-emerald-400 font-semibold mt-2">
+              Proceso verificado y procesado.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Franja inferior ACID -->
+    <div class="bg-[#021226] text-white rounded-2xl p-6 shadow-md">
+      <div class="text-xs font-semibold text-[#00A8FF] uppercase tracking-wider mb-4 pb-3 border-b border-slate-800">
+        Confirmación de transacción · Integridad garantizada
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div>
+          <h4 class="text-sm font-bold text-white mb-1">Atomicidad</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            La transacción se ejecuta completa o no se ejecuta en absoluto.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white mb-1">Consistencia</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Los datos pasan de un estado válido a otro estado válido, sin romper reglas.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white mb-1">Aislamiento</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Cada transacción se ejecuta de forma independiente, sin interferencias.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white mb-1">Durabilidad</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Una vez confirmada, la información se guarda de forma permanente, incluso ante fallos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

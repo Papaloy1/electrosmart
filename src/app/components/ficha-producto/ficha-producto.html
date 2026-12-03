@@ -1,0 +1,172 @@
+<div *ngIf="producto" class="min-h-screen flex bg-[#F4F7FB] font-sans">
+  <!-- Barra lateral -->
+  <aside class="hidden md:flex w-60 bg-[#021226] text-slate-300 flex-col justify-between p-5">
+    <div>
+      <div class="text-xl font-bold text-white mb-8">Electro<span class="text-[#00A8FF]">Smart</span></div>
+      <nav class="space-y-2 text-sm">
+        <button type="button" (click)="volverAlCatalogo()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800">
+          Inicio
+        </button>
+        <button type="button" (click)="volverAlCatalogo()" class="w-full text-left px-3 py-2 rounded-lg bg-[#0052D4] text-white font-medium">
+          Catálogo
+        </button>
+        <button type="button" (click)="mostrarModalResena = true" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800">
+          Escribir reseña
+        </button>
+      </nav>
+    </div>
+<button
+  type="button"
+  [disabled]="producto.stock === 0"
+  (click)="agregarAlCarrito()"
+  class="w-full bg-[#0052D4] hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition">
+  {{ producto.stock > 0 ? 'Agregar al carrito' : 'Producto agotado' }}
+</button>
+    <div class="bg-slate-900 rounded-xl p-3 text-xs text-slate-300 space-y-2">
+      <div>
+        Artículos en carrito: <span class="font-bold text-white">{{ productosService.obtenerTotalArticulosCarrito() }}</span>
+      </div>
+      <button
+        *ngIf="productosService.carrito.length > 0"
+        type="button"
+        (click)="comprarAhora()"
+        class="w-full bg-[#0052D4] text-white font-semibold py-1.5 rounded-lg">
+        Ir a pagar
+      </button>
+    </div>
+  </aside>
+
+  <main class="flex-1 p-8 max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <div class="flex items-center gap-3">
+        <button type="button" (click)="volverAlCatalogo()" class="text-sm text-[#0052D4] hover:underline">
+          Volver al catálogo
+        </button>
+        <h1 class="text-2xl font-bold text-[#021226]">Ficha del producto</h1>
+      </div>
+      <span class="bg-white border border-slate-200 text-xs text-slate-600 px-3 py-1 rounded-lg">
+        Pantalla 3 · Consulta Mixta
+      </span>
+    </div>
+
+    <!-- Aviso de confirmación -->
+    <div
+      *ngIf="mensajeConfirmacion"
+      class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-4 py-3 rounded-xl flex items-center justify-between">
+      <span>{{ mensajeConfirmacion }}</span>
+      <button type="button" (click)="mensajeConfirmacion = ''" class="text-xs font-semibold underline">
+        Cerrar
+      </button>
+    </div>
+
+    <!-- Datos del producto -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+      <div>
+        <div class="bg-slate-50 rounded-xl p-4 h-64 flex items-center justify-center mb-3">
+          <img [src]="imagenActiva" [alt]="producto.nombre" class="max-h-full object-contain" />
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <img
+            *ngFor="let img of producto.galeria"
+            [src]="img"
+            [alt]="producto.nombre"
+            (click)="imagenActiva = img"
+            class="h-14 w-full object-contain border rounded-lg p-1 cursor-pointer hover:border-[#0052D4]"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-center">
+        <span class="w-fit bg-blue-50 text-[#0052D4] text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          Datos del producto
+        </span>
+        <h2 class="text-3xl font-bold text-slate-900">{{ producto.nombre }}</h2>
+        <p class="text-sm text-slate-500 mb-4">{{ producto.marca }}</p>
+        <p class="text-3xl font-bold text-[#021226] mb-3">{{ productosService.formatearPrecio(producto.precio) }}</p>
+        <p class="text-sm text-emerald-600 font-medium mb-6">
+          Stock disponible ({{ producto.stock }} unidades)
+        </p>
+
+        <div class="space-y-2.5">
+          <button
+            type="button"
+            (click)="agregarAlCarrito()"
+            class="w-full bg-[#0052D4] hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition">
+            Agregar al carrito
+          </button>
+
+          <button
+            type="button"
+            (click)="comprarAhora()"
+            class="w-full border border-[#0052D4] text-[#0052D4] hover:bg-blue-50 font-semibold py-2.5 rounded-xl transition text-sm">
+            Comprar ahora
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listado de reseñas -->
+    <div>
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+        <h3 class="text-lg font-bold text-[#021226]">Conoce la experiencia de otros compradores</h3>
+        <div class="flex items-center gap-3">
+          <span class="bg-cyan-50 text-cyan-700 border border-cyan-200 text-xs font-semibold px-3 py-1 rounded-full">
+            Reseñas de la comunidad
+          </span>
+          <button
+            type="button"
+            (click)="mostrarModalResena = true"
+            class="bg-[#0052D4] hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+            Escribir reseña
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 divide-y divide-slate-100">
+        <div *ngIf="producto.resenas.length === 0" class="p-6 text-center text-sm text-slate-400">
+          Aún no hay reseñas registradas para este producto.
+        </div>
+
+        <div *ngFor="let r of producto.resenas" class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-2 text-center">
+            <div class="text-xs font-semibold text-cyan-600 uppercase">Calificación</div>
+            <div class="text-sm font-bold text-slate-800 mt-1">{{ r.calificacion.toFixed(1) }} / 5.0</div>
+          </div>
+
+          <div class="md:col-span-6 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-blue-100 text-[#0052D4] font-bold text-xs flex items-center justify-center shrink-0">
+              {{ r.iniciales }}
+            </div>
+            <div>
+              <h4 class="font-bold text-sm text-slate-800">{{ r.usuario }}</h4>
+              <p class="text-xs text-slate-600 mt-1">{{ r.comentario }}</p>
+              <div *ngIf="r.caracteristicas && r.caracteristicas.length > 0" class="flex flex-wrap gap-1.5 mt-2">
+                <span
+                  *ngFor="let tag of r.caracteristicas"
+                  class="bg-slate-100 text-slate-600 text-[10px] font-medium px-2 py-0.5 rounded-full">
+                  {{ tag }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 flex gap-2">
+            <img *ngFor="let foto of r.imagenes" [src]="foto" alt="Foto de reseña" class="w-12 h-12 rounded-lg object-cover border" />
+          </div>
+
+          <div class="md:col-span-2 text-right text-xs text-slate-400">
+            {{ r.fecha }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Pantalla 5: Nueva reseña -->
+ <app-agregar-resena
+    *ngIf="mostrarModalResena"
+    [producto]="producto"
+    (cerrar)="mostrarModalResena = false"
+    (resenaPublicada)="cargarDetalleMixto(); mensajeConfirmacion = 'Tu reseña se guardó en MongoDB.'">
+  </app-agregar-resena>
+</div>

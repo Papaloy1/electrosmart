@@ -1,0 +1,137 @@
+<!-- Fondo oscuro superpuesto -->
+<div class="fixed inset-0 z-50 bg-[#021226]/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <!-- Etiqueta inferior izquierda de pantalla -->
+  <span class="hidden sm:inline-block fixed bottom-5 left-5 bg-[#021226] text-slate-200 border border-slate-700 text-xs px-3.5 py-2 rounded-lg shadow-lg">
+    Pantalla 5 - Proceso NoSQL
+  </span>
+
+  <!-- Contenedor principal del modal -->
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-100 p-6 sm:p-7 relative my-8">
+    <!-- Botón cerrar -->
+    <button
+      type="button"
+      (click)="cerrar.emit()"
+      class="absolute top-5 right-5 w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold">
+      X
+    </button>
+
+    <h2 class="text-2xl font-bold text-[#021226]">Nueva reseña</h2>
+    <p class="text-xs font-semibold text-[#0052D4] mt-1">Valora el producto y comparte evidencia</p>
+    <p class="text-xs text-slate-400 mb-5">Tu opinión ayuda a otros compradores</p>
+
+    <form (ngSubmit)="publicarResena()" class="space-y-5">
+      <!-- Calificación con 5 estrellas -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-2">Calificación</label>
+        <div class="flex items-center gap-2">
+          <button
+            *ngFor="let estrella of [1, 2, 3, 4, 5]"
+            type="button"
+            (click)="seleccionarEstrella(estrella)"
+            class="focus:outline-none transition transform hover:scale-110">
+            <svg
+              class="w-7 h-7"
+              [class.text-[#00A8FF]]="estrella <= calificacion"
+              [class.text-slate-200]="estrella > calificacion"
+              viewBox="0 0 24 24"
+              fill="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </button>
+          <span class="text-xs font-semibold text-slate-500 ml-2">{{ calificacion }}.0 / 5.0</span>
+        </div>
+      </div>
+
+      <!-- Comentarios -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Comentarios</label>
+        <textarea
+          [(ngModel)]="comentario"
+          name="comentario"
+          rows="3"
+          required
+          placeholder="Escribe tu experiencia con el producto..."
+          class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-[#0052D4]"></textarea>
+      </div>
+
+      <!-- Imágenes anexas -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Imágenes anexas</label>
+        <label class="border-2 border-dashed border-cyan-300 bg-cyan-50/30 hover:bg-cyan-50/60 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition">
+          <svg class="w-8 h-8 text-[#00A8FF] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 16V4m0 0l-4 4m4-4l4 4" />
+            <path d="M20 16.5A4.5 4.5 0 0017.5 8h-1.26A7 7 0 104 14.9" />
+          </svg>
+          <span class="text-xs font-semibold text-slate-700">Arrastra imágenes aquí o haz clic para seleccionar</span>
+          <span class="text-[11px] text-slate-400 mt-0.5">Formatos: JPG, PNG - Máx. 5 MB por imagen - Hasta 5 imágenes</span>
+          <input type="file" accept="image/*" multiple (change)="onSeleccionarImagenes($event)" class="hidden" />
+        </label>
+
+        <!-- Vista previa de imágenes cargadas -->
+        <div *ngIf="imagenesAnexas.length > 0" class="flex flex-wrap gap-2 mt-3">
+          <div *ngFor="let img of imagenesAnexas; let i = index" class="relative">
+            <img [src]="img" alt="Evidencia" class="w-14 h-14 object-cover rounded-lg border border-slate-200" />
+            <button
+              type="button"
+              (click)="quitarImagen(i)"
+              class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold">
+              X
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Características del producto -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-2">Características del producto</label>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button
+            *ngFor="let car of caracteristicasDisponibles"
+            type="button"
+            (click)="alternarCaracteristica(car)"
+            [class.bg-[#0052D4]]="caracteristicasSeleccionadas.includes(car)"
+            [class.text-white]="caracteristicasSeleccionadas.includes(car)"
+            [class.border-[#0052D4]]="caracteristicasSeleccionadas.includes(car)"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 hover:border-[#0052D4] transition">
+            + {{ car }}
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">¿Quieres valorar otras características?</span>
+          <button
+            type="button"
+            (click)="mostrandoInputCaracteristica = !mostrandoInputCaracteristica"
+            class="font-semibold text-[#0052D4] hover:underline">
+            Agregar característica
+          </button>
+        </div>
+
+        <!-- Campo rápido para añadir nueva etiqueta -->
+        <div *ngIf="mostrandoInputCaracteristica" class="flex gap-2 mt-2">
+          <input
+            type="text"
+            [(ngModel)]="nuevaCaracteristica"
+            name="nuevaCaracteristica"
+            placeholder="Ej. Calidad de pantalla"
+            class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#0052D4]"
+          />
+          <button
+            type="button"
+            (click)="guardarNuevaCaracteristica()"
+            class="bg-[#0052D4] text-white text-xs font-medium px-3 py-1.5 rounded-lg">
+            Añadir
+          </button>
+        </div>
+      </div>
+
+    
+      <!-- Botón publicar -->
+      <button
+        type="submit"
+        class="w-full bg-[#0052D4] hover:bg-blue-700 text-white font-semibold py-3 rounded-xl text-sm transition">
+        Publicar reseña
+      </button>
+    </form>
+  </div>
+</div>

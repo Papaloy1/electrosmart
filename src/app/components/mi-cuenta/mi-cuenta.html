@@ -1,0 +1,356 @@
+<div class="min-h-screen bg-[#F4F7FB] font-sans">
+  <!-- Barra superior -->
+  <header class="bg-[#021226] text-white px-6 py-3.5 flex items-center justify-between">
+    <div class="text-xl font-bold cursor-pointer" (click)="irAlCatalogo()">
+      Electro<span class="text-[#00A8FF]">Smart</span>
+    </div>
+
+    <div class="flex items-center gap-4 text-sm">
+      <button type="button" (click)="irAlCatalogo()" class="hover:text-[#00A8FF]">
+        Catálogo
+      </button>
+      <button
+        type="button"
+        (click)="cerrarSesion()"
+        class="border border-slate-700 hover:border-red-400 hover:text-red-300 px-3 py-1 rounded-lg text-xs transition">
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-[#021226]">Opciones de cuenta</h1>
+        <p class="text-xs text-slate-500">Administra tu perfil, revisa tus compras y ajusta la visualización</p>
+      </div>
+      <span class="bg-white border border-slate-200 text-xs text-slate-600 px-3 py-1.5 rounded-lg">
+        Pantalla 6 · Perfil y Preferencias
+      </span>
+    </div>
+
+    <!-- Aviso de confirmación -->
+    <div
+      *ngIf="mensajeGuardado"
+      class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-4 py-3 rounded-xl">
+      {{ mensajeGuardado }}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Menú lateral de secciones -->
+      <aside class="lg:col-span-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-1">
+          <div class="px-3 py-3 border-b border-slate-100 mb-2">
+            <p class="text-sm font-bold text-[#021226]">{{ productosService.configuracion.nombre }}</p>
+            <p class="text-xs text-slate-400">{{ productosService.configuracion.correo }}</p>
+          </div>
+
+          <button
+            type="button"
+            (click)="tabActiva = 'perfil'"
+            [class.bg-blue-50]="tabActiva === 'perfil'"
+            [class.text-[#0052D4]]="tabActiva === 'perfil'"
+            [class.font-semibold]="tabActiva === 'perfil'"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+            Opciones de cuenta
+          </button>
+
+          <button
+            type="button"
+            (click)="tabActiva = 'historial'"
+            [class.bg-blue-50]="tabActiva === 'historial'"
+            [class.text-[#0052D4]]="tabActiva === 'historial'"
+            [class.font-semibold]="tabActiva === 'historial'"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+            Historial de compra
+          </button>
+
+          <button
+            type="button"
+            (click)="tabActiva = 'configuracion'"
+            [class.bg-blue-50]="tabActiva === 'configuracion'"
+            [class.text-[#0052D4]]="tabActiva === 'configuracion'"
+            [class.font-semibold]="tabActiva === 'configuracion'"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+            Configuración
+          </button>
+
+          <button
+            type="button"
+            (click)="tabActiva = 'visualizacion'"
+            [class.bg-blue-50]="tabActiva === 'visualizacion'"
+            [class.text-[#0052D4]]="tabActiva === 'visualizacion'"
+            [class.font-semibold]="tabActiva === 'visualizacion'"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+            Visualización
+          </button>
+        </div>
+      </aside>
+
+      <!-- Panel derecho según la opción elegida -->
+      <section class="lg:col-span-9">
+        <!-- SECCIÓN 1: OPCIONES DE CUENTA -->
+        <div *ngIf="tabActiva === 'perfil'" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <h2 class="text-lg font-bold text-[#021226] mb-1">Información personal</h2>
+          <p class="text-xs text-slate-500 mb-6">Datos utilizados para tus compras y reseñas verificadas</p>
+
+          <form (ngSubmit)="guardarCambios('Datos de la cuenta actualizados correctamente.')" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo</label>
+                <input
+                  type="text"
+                  [(ngModel)]="productosService.configuracion.nombre"
+                  name="nombre"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
+                <input
+                  type="email"
+                  [(ngModel)]="productosService.configuracion.correo"
+                  name="correo"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono de contacto</label>
+                <input
+                  type="text"
+                  [(ngModel)]="productosService.configuracion.telefono"
+                  name="telefono"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Método de pago predeterminado</label>
+                <select
+                  [(ngModel)]="productosService.configuracion.metodoPagoPreferido"
+                  name="metodoPagoPreferido"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]">
+                  <option value="Tarjeta">Tarjeta</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="Billetera digital">Billetera digital</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección de envío</label>
+              <input
+                type="text"
+                [(ngModel)]="productosService.configuracion.direccion"
+                name="direccion"
+                class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+              />
+            </div>
+
+            <div class="pt-2">
+              <button
+                type="submit"
+                class="bg-[#0052D4] hover:bg-blue-700 text-white text-sm font-medium px-6 py-2.5 rounded-xl transition">
+                Guardar cambios
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SECCIÓN 2: HISTORIAL DE COMPRA -->
+        <div *ngIf="tabActiva === 'historial'" class="space-y-4">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h2 class="text-lg font-bold text-[#021226] mb-1">Historial de compra</h2>
+            <p class="text-xs text-slate-500">Consulta tus pedidos realizados y comparte tu experiencia sobre cada producto</p>
+          </div>
+
+          <div *ngIf="productosService.pedidos.length === 0" class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-100">
+            Aún no tienes compras registradas.
+          </div>
+
+          <div
+            *ngFor="let pedido of productosService.pedidos"
+            class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-4">
+              <div>
+                <span class="text-xs text-slate-400">Pedido</span>
+                <h3 class="text-sm font-bold text-[#021226]">{{ pedido.id }}</h3>
+              </div>
+              <div>
+                <span class="text-xs text-slate-400">Fecha</span>
+                <p class="text-xs font-semibold text-slate-700">{{ pedido.fecha }}</p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-400">Método</span>
+                <p class="text-xs font-semibold text-slate-700">{{ pedido.metodoPago }}</p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-400">Total pagado</span>
+                <p class="text-sm font-bold text-[#0052D4]">{{ productosService.formatearPrecio(pedido.total) }}</p>
+              </div>
+              <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-3 py-1 rounded-full">
+                {{ pedido.estado }}
+              </span>
+            </div>
+
+            <!-- Productos incluidos en el pedido -->
+            <div class="space-y-3">
+              <div
+                *ngFor="let item of pedido.items"
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <img
+                    [src]="item.producto.imagenPrincipal"
+                    [alt]="item.producto.nombre"
+                    class="w-12 h-12 object-contain bg-white rounded-lg p-1 border border-slate-200"
+                  />
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-800">{{ item.producto.nombre }}</h4>
+                    <p class="text-xs text-slate-500">
+                      Cantidad: {{ item.cantidad }} · {{ productosService.formatearPrecio(item.producto.precio) }} c/u
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="abrirModalResena(item.producto)"
+                  class="bg-white border border-[#0052D4] text-[#0052D4] hover:bg-blue-50 text-xs font-semibold px-4 py-2 rounded-lg transition">
+                  Escribir reseña
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 3: CONFIGURACIÓN -->
+        <div *ngIf="tabActiva === 'configuracion'" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-[#021226] mb-1">Configuración y seguridad</h2>
+            <p class="text-xs text-slate-500">Gestiona tus notificaciones y credenciales de acceso</p>
+          </div>
+
+          <div class="space-y-3 border-b border-slate-100 pb-6">
+            <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Notificaciones de pedidos</p>
+                <p class="text-xs text-slate-500">Recibir avisos cuando se confirme una compra o envío</p>
+              </div>
+              <input
+                type="checkbox"
+                [(ngModel)]="productosService.configuracion.notificacionesPedidos"
+                class="w-4 h-4 accent-[#0052D4]"
+              />
+            </label>
+
+            <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Ofertas y novedades por correo</p>
+                <p class="text-xs text-slate-500">Recibir recomendaciones de tecnología según tus intereses</p>
+              </div>
+              <input
+                type="checkbox"
+                [(ngModel)]="productosService.configuracion.notificacionesCorreo"
+                class="w-4 h-4 accent-[#0052D4]"
+              />
+            </label>
+          </div>
+
+          <form (ngSubmit)="guardarCambios('Configuración de seguridad actualizada.')" class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-800">Actualizar contraseña</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Contraseña actual</label>
+                <input
+                  type="password"
+                  [(ngModel)]="passwordActual"
+                  name="passwordActual"
+                  placeholder="••••••••"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nueva contraseña</label>
+                <input
+                  type="password"
+                  [(ngModel)]="passwordNueva"
+                  name="passwordNueva"
+                  placeholder="••••••••"
+                  class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="bg-[#0052D4] hover:bg-blue-700 text-white text-sm font-medium px-6 py-2.5 rounded-xl transition">
+              Guardar configuración
+            </button>
+          </form>
+        </div>
+
+        <!-- SECCIÓN 4: VISUALIZACIÓN -->
+        <div *ngIf="tabActiva === 'visualizacion'" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-[#021226] mb-1">Preferencias de visualización</h2>
+            <p class="text-xs text-slate-500">Personaliza cómo se muestran los precios, tarjetas e inventario en la tienda</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Moneda de visualización</label>
+              <select
+                [(ngModel)]="productosService.configuracion.moneda"
+                class="w-full max-w-xs border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0052D4]">
+                <option value="USD">Dólares estadounidenses (USD)</option>
+                <option value="MXN">Pesos mexicanos (MXN)</option>
+              </select>
+            </div>
+
+            <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Mostrar cantidad exacta de inventario</p>
+                <p class="text-xs text-slate-500">Muestra el número exacto de unidades disponibles en cada tarjeta</p>
+              </div>
+              <input
+                type="checkbox"
+                [(ngModel)]="productosService.configuracion.mostrarStockExacto"
+                class="w-4 h-4 accent-[#0052D4]"
+              />
+            </label>
+
+            <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Vista compacta en catálogo</p>
+                <p class="text-xs text-slate-500">Muestra más productos por fila reduciendo el espaciado de las tarjetas</p>
+              </div>
+              <input
+                type="checkbox"
+                [(ngModel)]="productosService.configuracion.vistaCompacta"
+                class="w-4 h-4 accent-[#0052D4]"
+              />
+            </label>
+          </div>
+
+          <button
+            type="button"
+            (click)="guardarCambios('Preferencias de visualización aplicadas en toda la tienda.')"
+            class="bg-[#0052D4] hover:bg-blue-700 text-white text-sm font-medium px-6 py-2.5 rounded-xl transition">
+            Aplicar visualización
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal para agregar reseña desde el historial -->
+  <app-agregar-resena
+    *ngIf="productoParaResena"
+    [producto]="productoParaResena"
+    (cerrar)="productoParaResena = null"
+    (resenaPublicada)="guardarCambios('Reseña publicada correctamente en el producto.')">
+  </app-agregar-resena>
+</div>

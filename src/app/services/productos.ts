@@ -14,7 +14,7 @@ import {
 })
 export class Productos {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api';
+private apiUrl = 'https://electrosmart-api.onrender.com/api';
 
   readonly categorias: string[] = [
     'Celulares',

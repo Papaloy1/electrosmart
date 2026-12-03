@@ -14,7 +14,7 @@ import {
 })
 export class Productos {
   private http = inject(HttpClient);
-private apiUrl = 'https://electrosmart-api.onrender.com/api';
+private apiUrl = 'electrosmart-sigma.vercel.app/api';
 
   readonly categorias: string[] = [
     'Celulares',
